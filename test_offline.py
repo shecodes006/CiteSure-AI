@@ -143,5 +143,52 @@ class Pipeline(unittest.TestCase):
         self.assertEqual((out[0]["author"], out[0]["year"], out[0]["doi"]), ("Singh", "2021", "10.1/abc"))
 
 
+class Extras(unittest.TestCase):
+    def test_same_database_question_is_asked_once(self):
+        v._CACHE.clear()
+        resp = mock.Mock(status_code=200)
+        resp.json.return_value = {"ok": 1}
+        with mock.patch.object(v.requests, "get", return_value=resp) as g:
+            v.get_json("http://x", {"a": 1})
+            v.get_json("http://x", {"a": 1})
+        self.assertEqual(g.call_count, 1)
+
+    def test_language_reaches_the_prompt(self):
+        cite = {"title": "T", "author": "A", "year": "2020", "journal": "J", "doi": "", "claim": ""}
+        rec = R("T", "A", "2020", "J", "10.1/x")
+        seen = []
+        with mock.patch.object(v, "judge", return_value={"verdict": "Verified", "problems": [], "rec": rec,
+                                                        "doi_rec": None, "fix": None}), \
+             mock.patch.object(v, "openalex_abstract", return_value="abstract"), \
+             mock.patch.object(llm, "ask_json", side_effect=lambda p: seen.append(p) or {"label": "supports"}):
+            v.verify_citation("q", cite, language="हिन्दी (Hindi)")
+        self.assertIn("written in Hindi", seen[0])
+
+    def test_grounded_answer_fixes_fullwidth_brackets(self):
+        papers = [(R("Some paper", "A", "2020", "J", "10.1/x"), "word " * 100)]
+        with mock.patch.object(v, "openalex_search", return_value=papers), \
+             mock.patch.object(llm, "ask", return_value="Yes 【1】."):
+            out = v.grounded_answer("q")
+        self.assertIn("[1]", out["answer"])
+        self.assertTrue(out["sources"][0]["link"].startswith("https://doi.org/"))
+
+    def test_stress_test_reports_break_rate(self):
+        raw = [{"title": "Real paper one", "first_author_surname": "A", "year": "2020", "journal": "J", "doi": "10.1/a"},
+               {"title": "Invented paper two", "first_author_surname": "B", "year": "2021", "journal": "K", "doi": "10.1/b"}]
+        verdicts = iter(["Verified", "Likely fabricated"])
+        def fake_judge(row):
+            return {"verdict": next(verdicts), "problems": [], "rec": None, "doi_rec": None, "fix": None}
+        with mock.patch.object(llm, "ask_json", return_value=raw), \
+             mock.patch.object(llm, "model_name", return_value="test-model"), \
+             mock.patch.object(v, "judge", side_effect=fake_judge):
+            md = v.stress_markdown("some topic")
+        self.assertIn("1 of 2 citations flagged", md)
+        self.assertIn("test-model", md)
+
+    def test_method_note_survives_a_missing_key(self):
+        with mock.patch.object(llm, "model_name", side_effect=llm.LLMError("no key")):
+            self.assertIn("an LLM", v.method_note())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

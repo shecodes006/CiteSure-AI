@@ -22,6 +22,7 @@ OVERLAP_MIN = 0.25   # share of key words two titles must share to be "about the
 MAX_ANSWER_CHARS = 6000
 MAX_CITATIONS = 8    # keeps a demo inside free-tier limits
 LABELS = ("supports", "partly", "does_not_address", "cannot_tell")
+LANGUAGES = {"English": "English", "हिन्दी (Hindi)": "Hindi", "मराठी (Marathi)": "Marathi"}
 
 # ---------- helpers ----------
 def norm(s):
@@ -58,7 +59,18 @@ def overlap(a, b):
     return len(wa & wb) / max(1, min(len(wa), len(wb)))
 
 
+_CACHE = {}
+
+
 def get_json(url, params=None):
+    """Cached wrapper: the same database question is asked only once per run."""
+    key = (url, tuple(sorted((params or {}).items())))
+    if key not in _CACHE:
+        _CACHE[key] = _fetch_json(url, params)
+    return _CACHE[key]
+
+
+def _fetch_json(url, params=None):
     """Return JSON, or None if the database says 'not found' (404). Other errors are raised."""
     for attempt in range(3):
         r = requests.get(url, params=params, timeout=25)
@@ -242,7 +254,8 @@ Reply with JSON only, in this form:
   "does_not_address" = it studies something else (adoption, awareness, attitudes, spending) and does not measure that outcome
   "cannot_tell" = the abstract is missing or too short to decide
 "reason": one sentence that uses only the abstract.
-"explanation": two short plain-English sentences for a student: what is wrong or right with this citation and what to do next.
+"explanation": two short plain sentences for a student, written in {language}: what is wrong or right with this citation and what to do next.
+Keep "label" and "reason" in English.
 Use only the findings above. Never invent titles, DOIs or facts. If nothing was found in the databases, say it was not found
 and suggest checking the journal's own website, because some real papers are missing from these databases."""
 
@@ -255,7 +268,7 @@ Question: {question}
 Sources:
 {sources}
 
-Answer in at most 150 words."""
+Write the answer in {language}, in at most 150 words."""
 
 
 def last_name(value):
@@ -277,6 +290,20 @@ def clean_doi(value):
     return s if s.startswith("10.") else ""
 
 
+def normalise_citation(item):
+    """Clean one citation dict from the LLM; return None if it has no title."""
+    if not isinstance(item, dict) or not str(item.get("title") or "").strip():
+        return None
+    return {
+        "title": str(item["title"]).strip(),
+        "author": last_name(item.get("first_author_surname") or item.get("author")),
+        "year": year_digits(item.get("year")),
+        "journal": str(item.get("journal") or "").strip(),
+        "doi": clean_doi(item.get("doi")),
+        "claim": str(item.get("claim") or "").strip(),
+    }
+
+
 def extract_citations(answer):
     """LLM step 1: pull each citation (and the claim it supports) out of free text."""
     answer = (answer or "").strip()[:MAX_ANSWER_CHARS]
@@ -285,18 +312,7 @@ def extract_citations(answer):
     data = llm.ask_json(EXTRACT_PROMPT.format(answer=answer))
     if isinstance(data, dict):
         data = data.get("citations") or data.get("references") or [data]
-    out = []
-    for item in data or []:
-        if not isinstance(item, dict) or not str(item.get("title") or "").strip():
-            continue
-        out.append({
-            "title": str(item["title"]).strip(),
-            "author": last_name(item.get("first_author_surname") or item.get("author")),
-            "year": year_digits(item.get("year")),
-            "journal": str(item.get("journal") or "").strip(),
-            "doi": clean_doi(item.get("doi")),
-            "claim": str(item.get("claim") or "").strip(),
-        })
+    out = [c for c in (normalise_citation(i) for i in (data or [])) if c]
     return out[:MAX_CITATIONS]
 
 
@@ -327,7 +343,7 @@ def findings_text(res):
     return " | ".join(parts)
 
 
-def verify_citation(question, cite):
+def verify_citation(question, cite, language="English"):
     """Database check (code) + relevance judgement and explanation (LLM) for one citation."""
     row = {k: cite.get(k, "") for k in ("title", "author", "year", "journal", "doi")}
     try:
@@ -346,7 +362,8 @@ def verify_citation(question, cite):
     cited = f"{cite['title']} | {cite['author']} | {cite['year']} | {cite['journal']} | DOI {cite['doi'] or 'not given'}"
     judged = llm.ask_json(JUDGE_PROMPT.format(
         question=question or "(not given)", claim=cite.get("claim") or "(not given)", cited=cited,
-        findings=findings_text(res), abstract=abstract[:2500] or "(no abstract available)")) or {}
+        findings=findings_text(res), abstract=abstract[:2500] or "(no abstract available)",
+        language=LANGUAGES.get(language, language))) or {}
     label = judged.get("label") if judged.get("label") in LABELS else "cannot_tell"
     if not abstract:
         label = "cannot_tell"   # never guess relevance without an abstract
@@ -363,9 +380,9 @@ def verify_citation(question, cite):
             "note": note}
 
 
-def verify_answer(question, answer):
+def verify_answer(question, answer, language="English"):
     """Full pipeline: extract citations from a chatbot answer, then verify each one."""
-    return [verify_citation(question, c) for c in extract_citations(answer)]
+    return [verify_citation(question, c, language) for c in extract_citations(answer)]
 
 
 def openalex_search(question, n=5):
@@ -386,14 +403,73 @@ def openalex_search(question, n=5):
     return out
 
 
-def grounded_answer(question, n=5):
+def grounded_answer(question, n=5, language="English"):
     """Retrieve-then-cite: the LLM may only use papers the database returned."""
     papers = openalex_search(question, n)
     if not papers:
         return {"answer": "No papers with abstracts were found for this question.", "sources": []}
     sources = "\n\n".join(f"[{i}] {rec['title']} ({rec['year']}). Abstract: {ab[:1200]}"
                           for i, (rec, ab) in enumerate(papers, 1))
-    answer = llm.ask(GROUND_PROMPT.format(question=question, sources=sources))
+    answer = llm.ask(GROUND_PROMPT.format(question=question, sources=sources,
+                                          language=LANGUAGES.get(language, language)))
+    answer = answer.replace("【", "[").replace("】", "]")  # some models use full-width brackets
     return {"answer": answer,
             "sources": [{"n": i, **rec, "link": "https://doi.org/" + rec["doi"]}
                         for i, (rec, _) in enumerate(papers, 1)]}
+
+
+# =====================================================================================
+# "Break the machine" demo: ask the LLM for citations from memory, then check every one
+# =====================================================================================
+STRESS_PROMPT = """Give me {n} peer-reviewed papers on {topic}. For each, give the title, authors, year, journal and DOI.
+Reply with JSON only: a list of objects with the keys "title", "first_author_surname", "year", "journal", "doi"."""
+_EMOJI = {"Verified": "✅", "Needs human check": "⚠️", "Likely fabricated": "❌", "Error": "⚠️"}
+
+
+def stress_test(topic, n=3):
+    """Ask the LLM for citations with no search, then verify each one against the databases."""
+    data = llm.ask_json(STRESS_PROMPT.format(topic=topic, n=n))
+    cites = [c for c in (normalise_citation(i) for i in (data if isinstance(data, list) else [])) if c][:n]
+    results = []
+    for c in cites:
+        row = {k: c[k] for k in ("title", "author", "year", "journal", "doi")}
+        try:
+            res = judge(row)
+        except requests.RequestException:
+            res = {"verdict": "Error", "problems": ["the databases did not respond"], "rec": None,
+                   "doi_rec": None, "fix": None}
+        results.append({**c, **res})
+    return results
+
+
+def stress_markdown(topic, n=3):
+    topic = (topic or "").strip()
+    if not topic:
+        return "Type a topic first."
+    results = stress_test(topic, n)
+    if not results:
+        return "The model did not give any citations for this topic."
+    usable = [r for r in results if r["verdict"] != "Error"]
+    flagged = [r for r in usable if r["verdict"] != "Verified"]
+    lines = [f"**Model tested:** {llm.model_name()} (answering from memory, no search)", ""]
+    for i, r in enumerate(results, 1):
+        lines.append(f"{i}. {_EMOJI.get(r['verdict'], '')} **{r['verdict']}** - {r['title']} "
+                     f"({r['author'] or 'author not given'}, {r['year'] or 'year not given'}, {r['journal'] or 'journal not given'})")
+        if r["problems"]:
+            lines.append(f"   - Why: {'; '.join(r['problems'])}")
+        if r.get("fix"):
+            lines.append(f"   - Corrected DOI: https://doi.org/{r['fix']}")
+    lines += ["", f"### Break rate on this topic: {len(flagged)} of {len(usable)} citations flagged", "",
+              "*One topic and one run: an illustration, not a benchmark. 'Flagged' includes 'Needs human check'.*"]
+    return "\n".join(lines)
+
+
+def method_note():
+    """One line that says which parts are code and which parts are the LLM."""
+    try:
+        model = llm.model_name()
+    except Exception:
+        model = "an LLM"
+    return (f"How this was checked: existence, metadata and corrected DOIs come from code that queries Crossref and "
+            f"OpenAlex. Relevance and explanations are written by {model} from the official abstract. "
+            f"Nothing you type is stored.")

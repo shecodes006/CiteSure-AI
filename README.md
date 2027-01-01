@@ -29,6 +29,14 @@ A "does this DOI exist?" check passes both.
 | Students cannot tell what is wrong | An LLM writes a two-sentence plain-language explanation from the findings |
 | Chatbot invents references in the first place | **Retrieve-then-cite**: answer only from papers retrieved from the database |
 
+### Extra tabs (`ui_extras.py`)
+
+* **Check in your language:** the same check, with the explanation written in Hindi or Marathi (labels and database facts stay in English).
+* **Stress-test a chatbot:** a live "break the machine" demo. The model names papers from memory with no search, and every citation is checked against the databases, giving a break rate for that topic (one topic, one run: an illustration, not a benchmark).
+* **Evidence:** shows the latest saved results from `evaluate.py`.
+
+Database answers are cached within a run, so repeated demo checks are faster and use fewer calls against free-tier limits.
+
 **The rule that keeps it honest:** the databases decide whether a paper exists and supply every DOI. The LLM never decides
 existence and never writes a DOI. If the LLM is unsure, or no abstract is available, the tool says so and never guesses.
 
@@ -74,7 +82,7 @@ export CONTACT_EMAIL="you@example.com"        # used when calling the free datab
 export GROQ_API_KEY="..."                     # free key from console.groq.com (never commit it)
 # or: export LLM_PROVIDER=gemini ; export GEMINI_API_KEY="..."   (free key from aistudio.google.com)
 
-python test_offline.py      # 15 tests, no internet or key needed
+python test_offline.py      # 20 tests, no internet or key needed
 python app.py               # opens the web app
 python evaluate.py          # reproducible evaluation (needs a key); add --no-llm for database checks only
 ```
@@ -131,7 +139,7 @@ early-career researchers, university libraries, and anyone reviewing AI-assisted
 
 ## Files
 
-`app.py` web interface · `verifier.py` core logic · `llm.py` LLM wrapper · `evaluate.py` evaluation ·
+`app.py` web interface · `ui_extras.py` extra tabs (`app_extras.py` runs them on their own) · `verifier.py` core logic · `llm.py` LLM wrapper · `evaluate.py` evaluation ·
 `benchmark_data.py` labelled citations · `test_offline.py` tests · `requirements.txt`
 
 ## License
