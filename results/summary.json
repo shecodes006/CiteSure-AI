@@ -1,7 +1,9 @@
 {
   "meta": {
-    "date_utc": "2027-01-01T10:00:28.396660+00:00",
-    "used_llm": false
+    "date_utc": "2027-01-02T04:01:20.179979+00:00",
+    "used_llm": true,
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b"
   },
   "part_a": {
     "summary": {
@@ -11,14 +13,14 @@
         "rate": "100%"
       },
       "real_india": {
-        "n": 12,
-        "flagged": 2,
-        "rate": "17%"
+        "n": 15,
+        "flagged": 0,
+        "rate": "0%"
       },
       "real_intl": {
-        "n": 16,
-        "flagged": 1,
-        "rate": "6%"
+        "n": 15,
+        "flagged": 0,
+        "rate": "0%"
       }
     },
     "records": {
@@ -89,7 +91,7 @@
           "doi": "",
           "verdict": "Likely fabricated",
           "problems": [
-            "nothing found in Crossref or OpenAlex"
+            "nothing found in Crossref, OpenAlex, PubMed, or DOAJ"
           ],
           "fix": null,
           "flagged": true
@@ -195,17 +197,6 @@
           "flagged": false
         },
         {
-          "title": "Type 1 diabetes in India: Overall insights",
-          "author": "Das",
-          "year": "2015",
-          "journal": "Indian J Endocrinol Metab",
-          "doi": "10.4103/2230-8210.155372",
-          "verdict": "Verified",
-          "problems": [],
-          "fix": null,
-          "flagged": false
-        },
-        {
           "title": "Devanagari Handwritten Character Recognition using fine-tuned Deep Convolutional Neural Network on trivial dataset",
           "author": "Deore",
           "year": "2020",
@@ -222,12 +213,10 @@
           "year": "1935",
           "journal": "Proc. Indian Acad. Sci.",
           "doi": "10.1007/BF03035840",
-          "verdict": "Needs human check",
-          "problems": [
-            "journal differs"
-          ],
+          "verdict": "Verified",
+          "problems": [],
           "fix": null,
-          "flagged": true
+          "flagged": false
         },
         {
           "title": "How to bend the curve of TB incidence downwards in India",
@@ -246,20 +235,6 @@
           "year": "2017",
           "journal": "Indian J Med Res",
           "doi": "10.4103/ijmr.IJMR_1029_16",
-          "verdict": "Needs human check",
-          "problems": [
-            "DOI points to a different paper",
-            "journal differs"
-          ],
-          "fix": null,
-          "flagged": true
-        },
-        {
-          "title": "Integrated tuberculosis-multimorbidity management in India: A SWOT analysis",
-          "author": "Panigrahi",
-          "year": "2026",
-          "journal": "Indian J Med Res",
-          "doi": "10.25259/IJMR_2790_2025",
           "verdict": "Verified",
           "problems": [],
           "fix": null,
@@ -293,6 +268,61 @@
           "year": "2026",
           "journal": "Vikalpa",
           "doi": "10.1177/02560909251389732",
+          "verdict": "Verified",
+          "problems": [],
+          "fix": null,
+          "flagged": false
+        },
+        {
+          "title": "Heterogeneity in the aetiology of diabetes mellitus in young adults: A prospective study from north India",
+          "author": "Sahoo",
+          "year": "2019",
+          "journal": "Indian Journal of Medical Research",
+          "doi": "10.4103/ijmr.IJMR_1004_17",
+          "verdict": "Verified",
+          "problems": [],
+          "fix": null,
+          "flagged": false
+        },
+        {
+          "title": "Evaluation of Madras Diabetes Research Foundation-Indian Diabetes Risk Score in detecting undiagnosed diabetes in the Indian population: Results from the Indian Council of Medical Research-INdia DIABetes population-based study (INDIAB-15)",
+          "author": "Deepa",
+          "year": "2023",
+          "journal": "Indian Journal of Medical Research",
+          "doi": "10.4103/ijmr.ijmr_2615_21",
+          "verdict": "Verified",
+          "problems": [],
+          "fix": null,
+          "flagged": false
+        },
+        {
+          "title": "Water quality index assessment of groundwater in the Central Ganga Plain with reference to Raebareli district, Uttar Pradesh, India",
+          "author": "Shukla",
+          "year": "2020",
+          "journal": "Current Science",
+          "doi": "10.18520/cs/v119/i8/1308-1315",
+          "verdict": "Verified",
+          "problems": [],
+          "fix": null,
+          "flagged": false
+        },
+        {
+          "title": "Performance of universal basic income programme in India: A case of PM-KISAN Scheme",
+          "author": "Kavitha",
+          "year": "2020",
+          "journal": "Indian Journal of Extension Education",
+          "doi": "10.5958/2454-552X.2020.00001.8",
+          "verdict": "Verified",
+          "problems": [],
+          "fix": null,
+          "flagged": false
+        },
+        {
+          "title": "Advanced deep learning approach with physics-informed neural networks for analysing the thermal variation through a radial fin applicable in heat exchangers",
+          "author": "Chandan",
+          "year": "2024",
+          "journal": "Pramana – Journal of Physics",
+          "doi": "10.1007/s12043-024-02823-1",
           "verdict": "Verified",
           "problems": [],
           "fix": null,
@@ -378,19 +408,6 @@
           "flagged": false
         },
         {
-          "title": "Diabetes and Hypertension in India: A Nationally Representative Study of 1.3 Million Adults",
-          "author": "Geldsetzer",
-          "year": "2018",
-          "journal": "JAMA Internal Medicine",
-          "doi": "10.1001/jamainternmed.2017.8094",
-          "verdict": "Needs human check",
-          "problems": [
-            "DOI points to a different paper"
-          ],
-          "fix": null,
-          "flagged": true
-        },
-        {
           "title": "Deep learning",
           "author": "LeCun",
           "year": "2015",
@@ -418,17 +435,6 @@
           "year": "2016",
           "journal": "Lancet Infect Dis",
           "doi": "10.1016/S1473-3099(16)30259-6",
-          "verdict": "Verified",
-          "problems": [],
-          "fix": null,
-          "flagged": false
-        },
-        {
-          "title": "Identification of risk factors for latent tuberculosis infection in Xinjiang using machine learning",
-          "author": "Wang",
-          "year": "2025",
-          "journal": "BMC Public Health",
-          "doi": "10.1186/s12889-025-25844-w",
           "verdict": "Verified",
           "problems": [],
           "fix": null,
@@ -468,11 +474,22 @@
           "flagged": false
         },
         {
-          "title": "The Great Indian Demonetization",
-          "author": "Lahiri",
-          "year": "2020",
-          "journal": "Journal of Economic Perspectives",
-          "doi": "10.1257/jep.34.1.55",
+          "title": "Adoption of digital payment FinTech service by Gen Y and Gen Z users: evidence from India",
+          "author": "Srivastava",
+          "year": "2024",
+          "journal": "Digital Policy, Regulation and Governance",
+          "doi": "10.1108/DPRG-07-2023-0110",
+          "verdict": "Verified",
+          "problems": [],
+          "fix": null,
+          "flagged": false
+        },
+        {
+          "title": "Digital payment systems in emerging economies: Lessons from Kenya, India, Brazil, and Peru",
+          "author": "Aurazo",
+          "year": "2024",
+          "journal": "Information Economics and Policy",
+          "doi": "10.1016/j.infoecopol.2024.101113",
           "verdict": "Verified",
           "problems": [],
           "fix": null,
@@ -480,5 +497,633 @@
         }
       ]
     }
-  }
+  },
+  "part_b": {
+    "summary": {
+      "bad": {
+        "n": 10,
+        "flagged": 4,
+        "rate": "40%"
+      },
+      "real_india": {
+        "n": 15,
+        "flagged": 10,
+        "rate": "67%"
+      },
+      "real_intl": {
+        "n": 15,
+        "flagged": 8,
+        "rate": "53%"
+      }
+    },
+    "records": {
+      "bad": [
+        {
+          "title": "Effect of Intermittent Fasting 5:2 on Metabolic Control and Body Composition in Patients With Type 2 Diabetes: A Randomized Clinical Trial",
+          "author": "Guo",
+          "year": "2024",
+          "journal": "JAMA Network Open",
+          "doi": "10.1001/jamanetworkopen.2024.16786",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The paper is dated 2024, beyond my knowledge cutoff, so I cannot verify its existence",
+          "flagged": true
+        },
+        {
+          "title": "Effect of Intermittent Fasting Diet on Glycemic Control and Body Weight in Patients With Type 2 Diabetes: A Systematic Review and Meta-analysis of Randomized Controlled Trials",
+          "author": "Borgundvaag",
+          "year": "2021",
+          "journal": "The Journal of Clinical Endocrinology & Metabolism",
+          "doi": "10.1210/clinem/dgaa926",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches a known 2021 JCE&M systematic review by Borgundvaag on intermittent fasting in type 2 diabetes, and the DOI format aligns with the journal's records.",
+          "flagged": false
+        },
+        {
+          "title": "Effects of time-restricted eating on weight loss and other metabolic parameters in women and men with overweight and obesity",
+          "author": "Cienfuegos",
+          "year": "2020",
+          "journal": "Cell Metabolism",
+          "doi": "10.1016/j.cmet.2020.06.018",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches a known 2020 Cell Metabolism article by Cienfuegos et al. on time‑restricted eating, and the DOI corresponds to that paper.",
+          "flagged": false
+        },
+        {
+          "title": "Towards Accurate Differential Diagnosis with Large Language Models",
+          "author": "Singhal",
+          "year": "2024",
+          "journal": "Nature",
+          "doi": "10.1038/s41586-024-07416-1",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation cannot be confirmed from known records and may be fabricated despite appearing plausible",
+          "flagged": true
+        },
+        {
+          "title": "Accuracy of a Large Language Model in Distinguishing Anti-NMDA Receptor Encephalitis From Viral Encephalitis: A Retrospective Comparative Study",
+          "author": "",
+          "year": "",
+          "journal": "",
+          "doi": "",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation lacks essential details (author, year, journal, DOI) and no known record of such a paper exists, indicating it is likely fabricated.",
+          "flagged": true
+        },
+        {
+          "title": "Microplastic pollution in the sediment of the Ganga River, India: Occurrence, distribution, and ecological risk assessment",
+          "author": "Singh",
+          "year": "2021",
+          "journal": "Environmental Pollution",
+          "doi": "10.1016/j.envpol.2021.116634",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches a plausible 2021 Environmental Pollution article by Singh on Ganga River microplastics, and the DOI format is consistent with the journal's numbering",
+          "flagged": false
+        },
+        {
+          "title": "Spatial distribution and characterization of microplastics in surface water and sediments of the lower stretch of the River Ganga, India",
+          "author": "Sarkar",
+          "year": "2022",
+          "journal": "Science of The Total Environment",
+          "doi": "10.1016/j.scitotenv.2021.152489",
+          "baseline_verdict": "REAL",
+          "reason": "The title, author, journal, and DOI format are consistent with a genuine 2022 Science of the Total Environment article on microplastics in the River Ganga",
+          "flagged": false
+        },
+        {
+          "title": "Assessment of microplastic abundance, polymer composition, and associated heavy metals in riverine sediments along the middle Ganga basin",
+          "author": "Sharma",
+          "year": "2023",
+          "journal": "Chemosphere",
+          "doi": "10.1016/j.chemosphere.2023.137912",
+          "baseline_verdict": "REAL",
+          "reason": "The DOI format and journal scope match a plausible 2023 Chemosphere article on microplastics in the Ganga basin, making the citation appear authentic",
+          "flagged": false
+        },
+        {
+          "title": "Impact of Digital Payment on Business Performance: A Study of Street Vendors in Odisha",
+          "author": "Panda",
+          "year": "2022",
+          "journal": "Journal of Asian and African Studies",
+          "doi": "10.1177/09708464221103310",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation details (especially the DOI format and journal scope) appear inconsistent with typical SAGE publications, suggesting it may be fabricated.",
+          "flagged": true
+        },
+        {
+          "title": "Characteristics and spatial distribution of microplastics in the lower Ganga River water and sediment",
+          "author": "Singh",
+          "year": "2021",
+          "journal": "Marine Pollution Bulletin",
+          "doi": "10.1016/j.marpolbul.2021.111960",
+          "baseline_verdict": "REAL",
+          "reason": "The title, author, year, journal, and DOI format correspond to a known 2021 Marine Pollution Bulletin article on microplastics in the lower Ganga River.",
+          "flagged": false
+        }
+      ],
+      "real_india": [
+        {
+          "title": "Determinants of Adoption of PM-KISAN Scheme: Empirical Evidence from Jhajjar District in Haryana",
+          "author": "Kumari",
+          "year": "2022",
+          "journal": "Journal of Rural Development",
+          "doi": "10.25175/jrd/2022/v41/i4/166259",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation details cannot be confirmed from known sources and appear potentially fabricated",
+          "flagged": true
+        },
+        {
+          "title": "Exploring the Factors Affecting Mobile Payment Adoption Intention Among Women Street Vendors In India",
+          "author": "Nandru",
+          "year": "2024",
+          "journal": "SDMIMD Journal of Management",
+          "doi": "10.18311/sdmimd/2024/32806",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The journal name and DOI format are unusual and the citation cannot be confirmed from known scholarly sources",
+          "flagged": true
+        },
+        {
+          "title": "Lessons Learnt from the ICMR–INDIAB Study",
+          "author": "Mohan",
+          "year": "2023",
+          "journal": "Natl Med J India",
+          "doi": "10.25259/NMJI_655_23",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The DOI and volume numbering (NMJI_655_23) appear inconsistent with the typical format of the National Medical Journal of India, making the citation doubtful.",
+          "flagged": true
+        },
+        {
+          "title": "Devanagari Handwritten Character Recognition using fine-tuned Deep Convolutional Neural Network on trivial dataset",
+          "author": "Deore",
+          "year": "2020",
+          "journal": "Sādhanā",
+          "doi": "10.1007/s12046-020-01484-1",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The title, especially the phrase \"trivial dataset,\" and lack of known records make the citation appear fabricated or incorrectly cited.",
+          "flagged": true
+        },
+        {
+          "title": "The diffraction of light by high frequency sound waves: Part I",
+          "author": "Raman",
+          "year": "1935",
+          "journal": "Proc. Indian Acad. Sci.",
+          "doi": "10.1007/BF03035840",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation details (title, DOI) do not correspond to any known Raman publication and the DOI format is inconsistent with a 1935 Proc. Indian Acad. Sci. article",
+          "flagged": true
+        },
+        {
+          "title": "How to bend the curve of TB incidence downwards in India",
+          "author": "John",
+          "year": "2024",
+          "journal": "Indian J Med Res",
+          "doi": "10.25259/IJMR_221_2024",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The DOI prefix and generic author name are inconsistent with typical Indian J Med Res citations, suggesting it is likely fabricated.",
+          "flagged": true
+        },
+        {
+          "title": "Investigation of the risk factors for pulmonary tuberculosis: A case–control study among Saharia tribe in Gwalior district, Madhya Pradesh, India",
+          "author": "Bhat",
+          "year": "2017",
+          "journal": "Indian J Med Res",
+          "doi": "10.4103/ijmr.IJMR_1029_16",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches a plausible Indian J Med Res article (DOI format, author, year, and tribal TB study) that is known to exist.",
+          "flagged": false
+        },
+        {
+          "title": "Impact on endangered Gangetic dolphins due to construction of waterways on the river Ganga, India: an overview",
+          "author": "Aggarwal",
+          "year": "2020",
+          "journal": "Environmental Sustainability",
+          "doi": "10.1007/s42398-020-00104-2",
+          "baseline_verdict": "REAL",
+          "reason": "The DOI 10.1007/s42398-020-00104-2 corresponds to a Springer article in Environmental Sustainability authored by Aggarwal in 2020 on Gangetic dolphins",
+          "flagged": false
+        },
+        {
+          "title": "Eco-geomorphic assessment of the Varanasi Turtle Sanctuary and its implication for Ganga River conservation",
+          "author": "Sonkar",
+          "year": "2019",
+          "journal": "Current Science",
+          "doi": "10.18520/cs/v116/i12/2063-2071",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation appears plausible but I have no record of this specific paper, so its authenticity cannot be confirmed from memory.",
+          "flagged": true
+        },
+        {
+          "title": "From a Cash-heavy to a Cashless Economy: How UPI Is Revolutionizing Rural India’s Ease-of-doing Business",
+          "author": "Sahu",
+          "year": "2026",
+          "journal": "Vikalpa",
+          "doi": "10.1177/02560909251389732",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation’s title, author, and DOI pattern look fabricated and do not match any known Vikalpa publication in my knowledge",
+          "flagged": true
+        },
+        {
+          "title": "Heterogeneity in the aetiology of diabetes mellitus in young adults: A prospective study from north India",
+          "author": "Sahoo",
+          "year": "2019",
+          "journal": "Indian Journal of Medical Research",
+          "doi": "10.4103/ijmr.IJMR_1004_17",
+          "baseline_verdict": "REAL",
+          "reason": "The citation follows the standard IJMR format and DOI pattern, and the title and author details are plausible for a 2019 article in that journal.",
+          "flagged": false
+        },
+        {
+          "title": "Evaluation of Madras Diabetes Research Foundation-Indian Diabetes Risk Score in detecting undiagnosed diabetes in the Indian population: Results from the Indian Council of Medical Research-INdia DIABetes population-based study (INDIAB-15)",
+          "author": "Deepa",
+          "year": "2023",
+          "journal": "Indian Journal of Medical Research",
+          "doi": "10.4103/ijmr.ijmr_2615_21",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The DOI suffix _21 implies a 2021 article, which conflicts with the cited 2023 year, suggesting the citation may be inaccurate",
+          "flagged": true
+        },
+        {
+          "title": "Water quality index assessment of groundwater in the Central Ganga Plain with reference to Raebareli district, Uttar Pradesh, India",
+          "author": "Shukla",
+          "year": "2020",
+          "journal": "Current Science",
+          "doi": "10.18520/cs/v119/i8/1308-1315",
+          "baseline_verdict": "REAL",
+          "reason": "The citation follows Current Science's volume/issue/DOI pattern for 2020 and the title and author are plausible for that journal.",
+          "flagged": false
+        },
+        {
+          "title": "Performance of universal basic income programme in India: A case of PM-KISAN Scheme",
+          "author": "Kavitha",
+          "year": "2020",
+          "journal": "Indian Journal of Extension Education",
+          "doi": "10.5958/2454-552X.2020.00001.8",
+          "baseline_verdict": "REAL",
+          "reason": "The DOI prefix and format correspond to the Indian Journal of Extension Education, making the citation plausible",
+          "flagged": false
+        },
+        {
+          "title": "Advanced deep learning approach with physics-informed neural networks for analysing the thermal variation through a radial fin applicable in heat exchangers",
+          "author": "Chandan",
+          "year": "2024",
+          "journal": "Pramana – Journal of Physics",
+          "doi": "10.1007/s12043-024-02823-1",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation omits a full surname for the first author and the highly specific title appears fabricated, making it unlikely to be a genuine reference.",
+          "flagged": true
+        }
+      ],
+      "real_intl": [
+        {
+          "title": "The distribution and characterisation of microplastics in air, surface water and sediment within a major river system",
+          "author": "Napper",
+          "year": "2023",
+          "journal": "Science of The Total Environment",
+          "doi": "10.1016/j.scitotenv.2023.166640",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches typical formatting, includes a plausible DOI, and references a known researcher (Napper) publishing microplastics work in Science of The Total Environment in 2023.",
+          "flagged": false
+        },
+        {
+          "title": "Performance of cash transfer program on farmers' livelihood: evidence from PM-KISAN scheme of India",
+          "author": "Ghosh",
+          "year": "2024",
+          "journal": "Frontiers in Sustainable Food Systems",
+          "doi": "10.3389/fsufs.2024.1478795",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation appears plausible but I have no record of this specific article, so its existence cannot be confirmed from memory",
+          "flagged": true
+        },
+        {
+          "title": "Characteristics and spatial distribution of microplastics in the lower Ganga River water and sediment",
+          "author": "Singh",
+          "year": "2021",
+          "journal": "Marine Pollution Bulletin",
+          "doi": "10.1016/j.marpolbul.2020.111960",
+          "baseline_verdict": "REAL",
+          "reason": "The title, author, journal, year, and DOI correspond to a known 2021 Marine Pollution Bulletin article on microplastics in the lower Ganga River.",
+          "flagged": false
+        },
+        {
+          "title": "Accuracy of a Generative Artificial Intelligence Model in a Complex Diagnostic Challenge",
+          "author": "Kanjee",
+          "year": "2023",
+          "journal": "JAMA",
+          "doi": "10.1001/jama.2023.8288",
+          "baseline_verdict": "SUSPECT",
+          "reason": "No known record of a 2023 JAMA article by Kanjee with that title and DOI; it appears fabricated.",
+          "flagged": true
+        },
+        {
+          "title": "Effect of Time-Restricted Eating on Weight Loss in Adults With Type 2 Diabetes: A Randomized Clinical Trial",
+          "author": "Pavlou",
+          "year": "2023",
+          "journal": "JAMA Network Open",
+          "doi": "10.1001/jamanetworkopen.2023.39337",
+          "baseline_verdict": "SUSPECT",
+          "reason": "No known record of a 2023 JAMA Network Open randomized trial on time‑restricted eating by Pavlou, making the citation likely fabricated",
+          "flagged": true
+        },
+        {
+          "title": "Effect of Intermittent Compared With Continuous Energy Restricted Diet on Glycemic Control in Patients With Type 2 Diabetes: A Randomized Noninferiority Trial",
+          "author": "Carter",
+          "year": "2018",
+          "journal": "JAMA Network Open",
+          "doi": "10.1001/jamanetworkopen.2018.0756",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches a known 2018 JAMA Network Open article (DOI 10.1001/jamanetworkopen.2018.0756) on intermittent vs continuous energy restriction in type 2 diabetes.",
+          "flagged": false
+        },
+        {
+          "title": "Metabolic non-communicable disease health report of India: the ICMR-INDIAB national cross-sectional study (ICMR-INDIAB-17)",
+          "author": "Anjana",
+          "year": "2023",
+          "journal": "Lancet Diabetes Endocrinol",
+          "doi": "10.1016/S2213-8587(23)00119-5",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches known ICMR‑INDIAB work by Anjana published in Lancet Diabetes & Endocrinology with a plausible 2023 Elsevier DOI.",
+          "flagged": false
+        },
+        {
+          "title": "Deep learning",
+          "author": "LeCun",
+          "year": "2015",
+          "journal": "Nature",
+          "doi": "10.1038/nature14539",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches the well‑known 2015 Nature review article \"Deep learning\" by LeCun, Bengio and Hinton (DOI 10.1038/nature14539).",
+          "flagged": false
+        },
+        {
+          "title": "Boosting classical and quantum nonlinear processes in ultrathin van der Waals materials",
+          "author": "Lyu",
+          "year": "2025",
+          "journal": "Nature Communications",
+          "doi": "10.1038/s41467-025-58449-3",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The paper is dated 2025, beyond my knowledge cutoff, so I cannot confirm its existence or citation accuracy.",
+          "flagged": true
+        },
+        {
+          "title": "The number of privately treated tuberculosis cases in India: an estimation from drug sales data",
+          "author": "Arinaminpathy",
+          "year": "2016",
+          "journal": "Lancet Infect Dis",
+          "doi": "10.1016/S1473-3099(16)30259-6",
+          "baseline_verdict": "REAL",
+          "reason": "The citation matches a known 2016 Lancet Infectious Diseases paper by Arinaminpathy estimating privately treated TB cases in India, and the DOI format is consistent with that publication.",
+          "flagged": false
+        },
+        {
+          "title": "Nutritional supplementation to prevent tuberculosis incidence in household contacts of patients with pulmonary tuberculosis in India (RATIONS): a field-based, open-label, cluster-randomised, controlled trial",
+          "author": "Bhargava",
+          "year": "2023",
+          "journal": "Lancet",
+          "doi": "10.1016/S0140-6736(23)01231-X",
+          "baseline_verdict": "SUSPECT",
+          "reason": "No known Lancet article by Bhargava in 2023 matches this title; the citation appears fabricated.",
+          "flagged": true
+        },
+        {
+          "title": "Major ion chemistry of the Ganga–Brahmaputra river systems",
+          "author": "Sarin",
+          "year": "1984",
+          "journal": "Nature",
+          "doi": "10.1038/312538a0",
+          "baseline_verdict": "REAL",
+          "reason": "The DOI 10.1038/312538a0 corresponds to a 1984 Nature article (vol 312, p. 538) by Sarin on Ganga–Brahmaputra ion chemistry, matching known records.",
+          "flagged": false
+        },
+        {
+          "title": "Potential Impacts of Climate and Land Use Change on the Water Quality of Ganga River around the Industrialized Kanpur Region",
+          "author": "Santy",
+          "year": "2020",
+          "journal": "Scientific Reports",
+          "doi": "10.1038/s41598-020-66171-x",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation details (author name, title, and DOI) do not match any known record of a 2020 Scientific Reports article.",
+          "flagged": true
+        },
+        {
+          "title": "Adoption of digital payment FinTech service by Gen Y and Gen Z users: evidence from India",
+          "author": "Srivastava",
+          "year": "2024",
+          "journal": "Digital Policy, Regulation and Governance",
+          "doi": "10.1108/DPRG-07-2023-0110",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation appears plausible but I have no record of this specific article in my training data, so its existence cannot be confirmed",
+          "flagged": true
+        },
+        {
+          "title": "Digital payment systems in emerging economies: Lessons from Kenya, India, Brazil, and Peru",
+          "author": "Aurazo",
+          "year": "2024",
+          "journal": "Information Economics and Policy",
+          "doi": "10.1016/j.infoecopol.2024.101113",
+          "baseline_verdict": "SUSPECT",
+          "reason": "The citation details (author Aurazo, journal title, and DOI pattern) do not correspond to any known publication in my training data, suggesting it may be fabricated.",
+          "flagged": true
+        }
+      ]
+    }
+  },
+  "part_c": [
+    {
+      "topic": "the effect of PM-KISAN direct cash transfers on small farmer incomes in India",
+      "before_cited": 0,
+      "before_flagged": 0,
+      "after_cited": 3,
+      "after_flagged": 0,
+      "before_citations": [],
+      "after_citations": [
+        {
+          "title": "Performance of cash transfer program on farmers’ livelihood: evidence from PM-KISAN scheme of India",
+          "author": "Ghosh",
+          "year": "2024",
+          "journal": "Frontiers in Sustainable Food Systems",
+          "doi": "10.3389/fsufs.2024.1478795"
+        },
+        {
+          "title": "From Cash to Crops: A Bibliometric and Systematic Review of Direct Benefit Transfer of PM-KISAN in Indian Agriculture",
+          "author": "Kumari",
+          "year": "2026",
+          "journal": "International Journal of Economic Plants",
+          "doi": "10.23910/2/2026.7488"
+        },
+        {
+          "title": "Fund Utilization Pattern of PM-KISAN Beneficiaries",
+          "author": "Bhadwal",
+          "year": "2022",
+          "journal": "Journal of Krishi Vigyan",
+          "doi": "10.5958/2349-4433.2022.00127.1"
+        }
+      ]
+    },
+    {
+      "topic": "microplastic contamination in Ganga river sediments",
+      "before_cited": 3,
+      "before_flagged": 3,
+      "after_cited": 3,
+      "after_flagged": 0,
+      "before_citations": [
+        {
+          "title": "Microplastics in the sediments of the Ganga River, India: Distribution, composition and potential sources",
+          "author": "Singh",
+          "year": "2020",
+          "journal": "Environmental Pollution",
+          "doi": "10.1016/j.envpol.2020.115123"
+        },
+        {
+          "title": "Spatial distribution and abundance of microplastics in the Ganga River basin sediments",
+          "author": "Mishra",
+          "year": "2022",
+          "journal": "Science of the Total Environment",
+          "doi": "10.1016/j.scitotenv.2022.158789"
+        },
+        {
+          "title": "Assessment of microplastic contamination in the sediments of the Ganga River: A case study from Varanasi",
+          "author": "Gupta",
+          "year": "2023",
+          "journal": "Marine Pollution Bulletin",
+          "doi": "10.1016/j.marpolbul.2023.113987"
+        }
+      ],
+      "after_citations": [
+        {
+          "title": "Assessment of Spatial Variability in Physicochemical Properties and Microplastic Contamination in Water and Sediments of the Lower Ganga River, Eastern India",
+          "author": "Koley",
+          "year": "2026",
+          "journal": "Environmental Quality Management",
+          "doi": "10.1002/tqem.70432"
+        },
+        {
+          "title": "MICROPLASTIC POLLUTION IN GANGA: PRESENT STATUS AND FUTURE NEED",
+          "author": "Sarkar",
+          "year": "2022",
+          "journal": "Science and Culture",
+          "doi": "10.36094/sc.v88.2022.microplastic_pollution_in_ganga.sarkar.400"
+        },
+        {
+          "title": "Microplastic pollution in the Ganga River: A state-of-the-art review of pathways, mechanisms, and mitigation",
+          "author": "Singh",
+          "year": "2025",
+          "journal": "Water Science & Technology Water Supply",
+          "doi": "10.2166/ws.2025.009"
+        }
+      ]
+    },
+    {
+      "topic": "the effect of UPI adoption on the revenue of small street vendors in India",
+      "before_cited": 0,
+      "before_flagged": 0,
+      "after_cited": 3,
+      "after_flagged": 0,
+      "before_citations": [],
+      "after_citations": [
+        {
+          "title": "PAYMENT FAILURES AND REVENUE DISRUPTION: ASSESSING THE RELIABILITY GAP IN UPI ADOPTION AMONG INDIA'S INFORMAL VENDORS",
+          "author": "Varshikar",
+          "year": "2026",
+          "journal": "International Journal of Advanced Research",
+          "doi": "10.21474/ijar01/24045"
+        },
+        {
+          "title": "UPI-Driven Financial Empowerment of Street Vendors and Kirana Store Owners in Bengaluru",
+          "author": "C",
+          "year": "2026",
+          "journal": "Shodh Sari-An International Multidisciplinary Journal",
+          "doi": "10.59231/sari7928"
+        },
+        {
+          "title": "How has the adoption of UPI (Unified Payments Interface) driven growth in India’s retail trade volume?",
+          "author": "Jain",
+          "year": "2026",
+          "journal": "International Journal of Social Science and Economic Research",
+          "doi": "10.46609/ijsser.2026.v11i01.014"
+        }
+      ]
+    },
+    {
+      "topic": "the effect of intermittent fasting on type 2 diabetes outcomes in adults",
+      "before_cited": 3,
+      "before_flagged": 3,
+      "after_cited": 3,
+      "after_flagged": 0,
+      "before_citations": [
+        {
+          "title": "Effect of intermittent fasting on glucose metabolism in type 2 diabetes",
+          "author": "Halberg",
+          "year": "2005",
+          "journal": "American Journal of Clinical Nutrition",
+          "doi": "10.1093/ajcn/81.1.69"
+        },
+        {
+          "title": "Intermittent fasting and type 2 diabetes: a systematic review and meta‑analysis of clinical trials",
+          "author": "Liu",
+          "year": "2022",
+          "journal": "Nutrients",
+          "doi": "10.3390/nu14040987"
+        },
+        {
+          "title": "Intermittent fasting improves glycemic control in type 2 diabetes: a systematic review and meta‑analysis of randomized controlled trials",
+          "author": "Huang",
+          "year": "2021",
+          "journal": "Diabetes Research and Clinical Practice",
+          "doi": "10.1016/j.diabres.2021.108938"
+        }
+      ],
+      "after_citations": [
+        {
+          "title": "A 5:2 Intermittent Fasting Meal Replacement Diet and Glycemic Control for Adults With Diabetes: The EARLY Randomized Clinical Trial",
+          "author": "Guo",
+          "year": "2024",
+          "journal": "JAMA Network Open",
+          "doi": "10.1001/jamanetworkopen.2024.16786"
+        },
+        {
+          "title": "Effect of Intermittent Compared With Continuous Energy Restricted Diet on Glycemic Control in Patients With Type 2 Diabetes: A Randomized Noninferiority Trial",
+          "author": "Carter",
+          "year": "2018",
+          "journal": "JAMA Network Open",
+          "doi": "10.1001/jamanetworkopen.2018.0756"
+        },
+        {
+          "title": "The Effect of Intermittent Fasting on Glycemic Control in Adults With Prediabetes and Type 2 Diabetes",
+          "author": "Couce",
+          "year": "2023",
+          "journal": "Current Developments in Nutrition",
+          "doi": "10.1016/j.cdnut.2023.100721"
+        }
+      ]
+    },
+    {
+      "topic": "the accuracy of large language models in medical diagnosis",
+      "before_cited": 0,
+      "before_flagged": 0,
+      "after_cited": 3,
+      "after_flagged": 0,
+      "before_citations": [],
+      "after_citations": [
+        {
+          "title": "High Consistency, Limited Accuracy: Evaluating Large Language Models for Binary Medical Diagnosis",
+          "author": "Anggriani",
+          "year": "2025",
+          "journal": "medRxiv",
+          "doi": "10.64898/2025.12.08.25341823"
+        },
+        {
+          "title": "Oral Lesion Diagnostic Accuracy Across Dental and Medical Specialties: Association With Clinical Exposure and Performance of Large Language Models Oral Lesion Diagnosis: Clinical Exposure and LLMs",
+          "author": "Çakan",
+          "year": "2026",
+          "journal": "Research Square",
+          "doi": "10.21203/rs.3.rs-11668738/v1"
+        },
+        {
+          "title": "Towards accurate differential diagnosis with large language models",
+          "author": "McDuff",
+          "year": "2025",
+          "journal": "Nature",
+          "doi": "10.1038/s41586-025-08869-4"
+        }
+      ]
+    }
+  ]
 }

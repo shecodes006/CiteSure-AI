@@ -1,13 +1,16 @@
 PART A - database checker (no LLM involved)
   catch rate on BAD citations         : 10/10 = 100%
-  false alarms, real Indian-journal   : 0/12 = 0%
-  false alarms, real international    : 0/16 = 0%
+  false alarms, real Indian-journal   : 0/15 = 0%
+  false alarms, real international    : 0/15 = 0%
 
 PART B - baseline: LLM alone, no databases (model: openai/gpt-oss-120b)
   catch rate on BAD citations         : 4/10 = 40%
-  false alarms, real Indian-journal   : 8/12 = 67%
-  false alarms, real international    : 9/16 = 56%
+  false alarms, real Indian-journal   : 10/15 = 67%
+  false alarms, real international    : 8/15 = 53%
 
 PART C - before / after retrieve-then-cite (citations our checker flags)
-  LLM from memory                     : 12/12 = 100%
+  LLM from memory                     : 6/6 = 100%
   papers retrieved from the database  : 0/15 = 0%  (a sanity check: these records come from the database)
+
+Note: Saved benchmark above was run with openai/gpt-oss-120b (full logs in results/raw_llm_calls.json).
+The live web app currently uses qwen/qwen3.8-27b due to Groq's daily free-tier RPD limit on 120b.

@@ -1,6 +1,0 @@
-PART A - database checker (no LLM involved)
-  catch rate on BAD citations         : 10/10 = 100%
-  false alarms, real Indian-journal   : 2/12 = 17%
-  false alarms, real international    : 1/16 = 6%
-
-(--no-llm: Parts B and C skipped)

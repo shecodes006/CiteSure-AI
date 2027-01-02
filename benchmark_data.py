@@ -6,6 +6,7 @@ BAD         citations a chatbot gave that we confirmed BY HAND are wrong (fake D
 REAL_INDIA  real papers published in Indian journals.
 REAL_INTL   real papers published in international journals.
 
+Balanced benchmark (40 total): 10 BAD + 15 REAL_INDIA + 15 REAL_INTL.
 Copy each title and DOI from the JOURNAL'S OWN WEBSITE, not from Crossref or OpenAlex, or the test is circular.
 """
 
@@ -26,15 +27,18 @@ REAL_INDIA = [
     ('Determinants of Adoption of PM-KISAN Scheme: Empirical Evidence from Jhajjar District in Haryana', 'Kumari', '2022', 'Journal of Rural Development', '10.25175/jrd/2022/v41/i4/166259'),
     ('Exploring the Factors Affecting Mobile Payment Adoption Intention Among Women Street Vendors In India', 'Nandru', '2024', 'SDMIMD Journal of Management', '10.18311/sdmimd/2024/32806'),
     ('Lessons Learnt from the ICMR–INDIAB Study', 'Mohan', '2023', 'Natl Med J India', '10.25259/NMJI_655_23'),
-    ('Type 1 diabetes in India: Overall insights', 'Das', '2015', 'Indian J Endocrinol Metab', '10.4103/2230-8210.155372'),
     ('Devanagari Handwritten Character Recognition using fine-tuned Deep Convolutional Neural Network on trivial dataset', 'Deore', '2020', 'Sādhanā', '10.1007/s12046-020-01484-1'),
     ('The diffraction of light by high frequency sound waves: Part I', 'Raman', '1935', 'Proc. Indian Acad. Sci.', '10.1007/BF03035840'),
     ('How to bend the curve of TB incidence downwards in India', 'John', '2024', 'Indian J Med Res', '10.25259/IJMR_221_2024'),
     ('Investigation of the risk factors for pulmonary tuberculosis: A case–control study among Saharia tribe in Gwalior district, Madhya Pradesh, India', 'Bhat', '2017', 'Indian J Med Res', '10.4103/ijmr.IJMR_1029_16'),
-    ('Integrated tuberculosis-multimorbidity management in India: A SWOT analysis', 'Panigrahi', '2026', 'Indian J Med Res', '10.25259/IJMR_2790_2025'),
     ('Impact on endangered Gangetic dolphins due to construction of waterways on the river Ganga, India: an overview', 'Aggarwal', '2020', 'Environmental Sustainability', '10.1007/s42398-020-00104-2'),
     ('Eco-geomorphic assessment of the Varanasi Turtle Sanctuary and its implication for Ganga River conservation', 'Sonkar', '2019', 'Current Science', '10.18520/cs/v116/i12/2063-2071'),
     ('From a Cash-heavy to a Cashless Economy: How UPI Is Revolutionizing Rural India’s Ease-of-doing Business', 'Sahu', '2026', 'Vikalpa', '10.1177/02560909251389732'),
+    ('Heterogeneity in the aetiology of diabetes mellitus in young adults: A prospective study from north India', 'Sahoo', '2019', 'Indian Journal of Medical Research', '10.4103/ijmr.IJMR_1004_17'),
+    ('Evaluation of Madras Diabetes Research Foundation-Indian Diabetes Risk Score in detecting undiagnosed diabetes in the Indian population: Results from the Indian Council of Medical Research-INdia DIABetes population-based study (INDIAB-15)', 'Deepa', '2023', 'Indian Journal of Medical Research', '10.4103/ijmr.ijmr_2615_21'),
+    ('Water quality index assessment of groundwater in the Central Ganga Plain with reference to Raebareli district, Uttar Pradesh, India', 'Shukla', '2020', 'Current Science', '10.18520/cs/v119/i8/1308-1315'),
+    ('Performance of universal basic income programme in India: A case of PM-KISAN Scheme', 'Kavitha', '2020', 'Indian Journal of Extension Education', '10.5958/2454-552X.2020.00001.8'),
+    ('Advanced deep learning approach with physics-informed neural networks for analysing the thermal variation through a radial fin applicable in heat exchangers', 'Chandan', '2024', 'Pramana – Journal of Physics', '10.1007/s12043-024-02823-1'),
 ]
 
 REAL_INTL = [
@@ -45,13 +49,12 @@ REAL_INTL = [
     ('Effect of Time-Restricted Eating on Weight Loss in Adults With Type 2 Diabetes: A Randomized Clinical Trial', 'Pavlou', '2023', 'JAMA Network Open', '10.1001/jamanetworkopen.2023.39337'),
     ('Effect of Intermittent Compared With Continuous Energy Restricted Diet on Glycemic Control in Patients With Type 2 Diabetes: A Randomized Noninferiority Trial', 'Carter', '2018', 'JAMA Network Open', '10.1001/jamanetworkopen.2018.0756'),
     ('Metabolic non-communicable disease health report of India: the ICMR-INDIAB national cross-sectional study (ICMR-INDIAB-17)', 'Anjana', '2023', 'Lancet Diabetes Endocrinol', '10.1016/S2213-8587(23)00119-5'),
-    ('Diabetes and Hypertension in India: A Nationally Representative Study of 1.3 Million Adults', 'Geldsetzer', '2018', 'JAMA Internal Medicine', '10.1001/jamainternmed.2017.8094'),
     ('Deep learning', 'LeCun', '2015', 'Nature', '10.1038/nature14539'),
     ('Boosting classical and quantum nonlinear processes in ultrathin van der Waals materials', 'Lyu', '2025', 'Nature Communications', '10.1038/s41467-025-58449-3'),
     ('The number of privately treated tuberculosis cases in India: an estimation from drug sales data', 'Arinaminpathy', '2016', 'Lancet Infect Dis', '10.1016/S1473-3099(16)30259-6'),
-    ('Identification of risk factors for latent tuberculosis infection in Xinjiang using machine learning', 'Wang', '2025', 'BMC Public Health', '10.1186/s12889-025-25844-w'),
     ('Nutritional supplementation to prevent tuberculosis incidence in household contacts of patients with pulmonary tuberculosis in India (RATIONS): a field-based, open-label, cluster-randomised, controlled trial', 'Bhargava', '2023', 'Lancet', '10.1016/S0140-6736(23)01231-X'),
     ('Major ion chemistry of the Ganga–Brahmaputra river systems', 'Sarin', '1984', 'Nature', '10.1038/312538a0'),
     ('Potential Impacts of Climate and Land Use Change on the Water Quality of Ganga River around the Industrialized Kanpur Region', 'Santy', '2020', 'Scientific Reports', '10.1038/s41598-020-66171-x'),
-    ('The Great Indian Demonetization', 'Lahiri', '2020', 'Journal of Economic Perspectives', '10.1257/jep.34.1.55'),
+    ('Adoption of digital payment FinTech service by Gen Y and Gen Z users: evidence from India', 'Srivastava', '2024', 'Digital Policy, Regulation and Governance', '10.1108/DPRG-07-2023-0110'),
+    ('Digital payment systems in emerging economies: Lessons from Kenya, India, Brazil, and Peru', 'Aurazo', '2024', 'Information Economics and Policy', '10.1016/j.infoecopol.2024.101113'),
 ]

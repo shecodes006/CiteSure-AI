@@ -1,4 +1,3 @@
-
 """app.py - web interface (Gradio) for CiteSure AI.
 
 Run:   python app.py      then open the link it prints (inside Google Colab it appears below the cell).
@@ -10,6 +9,7 @@ import gradio as gr
 import requests
 
 import llm
+import ui_extras_2 as uix2
 import verifier
 
 VERDICT_META = {
@@ -366,7 +366,7 @@ html, body, gradio-app, .gradio-container, .main, .wrap {
     inset 0 -3px 6px rgba(255, 255, 255, 0.45) !important;
 }
 
-/* Clay secondary button (used by Evidence) & non-primary hover override */
+/* Clay secondary button (used by Evidence & Download report) & non-primary hover override */
 .gradio-container button.secondary {
   background: linear-gradient(165deg, #FFFDFB 0%, #F7E8E1 100%) !important;
   color: #382B28 !important;
@@ -387,6 +387,16 @@ html, body, gradio-app, .gradio-container, .main, .wrap {
   background-color: #F5CEC7 !important;
   color: #382B28 !important;
   border-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Downloadable report box */
+.cs-file-box {
+  background: linear-gradient(165deg, #FFFDFB 0%, var(--clay-surface) 100%) !important;
+  border: 2px dashed rgba(231, 151, 150, 0.72) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--clay-out-sm) !important;
+  color: var(--ink) !important;
+  padding: 8px 12px !important;
 }
 
 /* Clay examples card */
@@ -676,16 +686,22 @@ def render(results):
 
 
 def check(question, answer):
+    q_clean = (question or "").strip()
     if not (answer or "").strip():
-        return _render_notice("Paste a chatbot answer that includes references.")
+        return _render_notice("Paste a chatbot answer that includes references."), "", []
     try:
-        return render(verifier.verify_answer((question or "").strip(), answer))
+        results = verifier.verify_answer(q_clean, answer)
+        return render(results), q_clean, results
     except llm.LLMError as e:
-        return _render_notice(f"⚠️ {e}", is_error=True)
+        return _render_notice(f"⚠️ {e}", is_error=True), "", []
     except requests.RequestException:
-        return _render_notice(
-            "⚠️ Could not reach the scholarly databases. Please try again in a minute.",
-            is_error=True,
+        return (
+            _render_notice(
+                "⚠️ Could not reach the scholarly databases. Please try again in a minute.",
+                is_error=True,
+            ),
+            "",
+            [],
         )
 
 
@@ -734,8 +750,8 @@ with gr.Blocks(title="CiteSure AI", theme=gr.themes.Base(), head=HEAD_STYLE) as 
         '<div class="cs-header-copy">'
         '<h1 class="cs-title">CiteSure AI</h1>'
         '<p class="cs-sub">'
-        "Paste a chatbot's answer with its references. The databases (Crossref, OpenAlex) decide whether each "
-        "paper exists; the LLM only reads abstracts and explains."
+        "Don't cite what you haven't checked. CiteSure catches fake and mixed-up references in AI answers. "
+        "Scholarly databases decide what exists; AI only reads and explains."
         "</p>"
         "</div>"
         "</header>"
@@ -745,8 +761,8 @@ with gr.Blocks(title="CiteSure AI", theme=gr.themes.Base(), head=HEAD_STYLE) as 
         with gr.Tab("Check a chatbot answer"):
             gr.HTML(
                 '<div class="cs-tab-intro">'
-                "Paste a chatbot's answer. The AI picks out its references, then every citation is checked "
-                "against Crossref and OpenAlex, and the AI explains the result."
+                "Paste your question and the chatbot's full reply, references included. "
+                "Each citation gets a verdict and the reason for it, plus a corrected DOI when one is found."
                 "</div>"
             )
             with gr.Column(elem_classes=["cs-form-panel"]):
@@ -770,10 +786,31 @@ with gr.Blocks(title="CiteSure AI", theme=gr.themes.Base(), head=HEAD_STYLE) as 
                     "Run a check (or click an example) to see the summary and per-reference cards."
                 )
             )
+
+            last_question = gr.State("")
+            last_results = gr.State([])
+            with gr.Row():
+                report_btn = gr.Button("Download report", variant="secondary")
+            report_file = gr.File(
+                label="Saved report (.pdf) — verdicts + corrected reference list",
+                elem_classes=["cs-file-box"],
+            )
+
             btn.click(
-                fn=lambda: _render_notice("Checking citations against Crossref & OpenAlex…"),
-                outputs=out,
-            ).then(check, [q, a], out)
+                fn=lambda: (
+                    _render_notice("Checking citations against Crossref, OpenAlex, PubMed & DOAJ…"),
+                    "",
+                    [],
+                    None,
+                ),
+                outputs=[out, last_question, last_results, report_file],
+            ).then(check, [q, a], [out, last_question, last_results])
+
+            report_btn.click(
+                fn=uix2.build_report_file,
+                inputs=[last_question, last_results],
+                outputs=report_file,
+            )
 
         with gr.Tab("Answer from real papers"):
             gr.HTML(
@@ -798,8 +835,9 @@ with gr.Blocks(title="CiteSure AI", theme=gr.themes.Base(), head=HEAD_STYLE) as 
                 outputs=out2,
             ).then(fix, q2, out2)
 
-        import ui_extras
-        ui_extras.add_tabs()
+        if __name__ == "__main__":
+            import ui_extras
+            ui_extras.add_tabs()
 
 if __name__ == "__main__":
     demo.launch()

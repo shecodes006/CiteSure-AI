@@ -61,6 +61,7 @@ def summarise(records, flag_key):
 def part_a():
     records = {}
     for group, items in GROUPS.items():
+        print(f"[Part A] Checking {group} ({len(items)} papers)...", flush=True)
         recs = []
         for t in items:
             row = to_row(t)
@@ -79,15 +80,31 @@ def part_a():
 def part_b():
     records = {}
     for group, items in GROUPS.items():
+        print(f"[Part B] Baseline LLM on {group} ({len(items)} papers)...", flush=True)
         recs = []
         for t in items:
             row = to_row(t)
-            reply = llm.ask_json(BASELINE_PROMPT.format(**row))
-            verdict = str(reply.get("verdict", "")).upper() if isinstance(reply, dict) else ""
-            if verdict not in ("REAL", "SUSPECT"):
-                verdict = "Error: unreadable reply"
-            recs.append({**row, "baseline_verdict": verdict, "reason": (reply or {}).get("reason", "")
-                         if isinstance(reply, dict) else "", "flagged": verdict == "SUSPECT"})
+            reply = None
+            for attempt in range(2):
+                try:
+                    reply = llm.ask_json(BASELINE_PROMPT.format(**row))
+                    break
+                except llm.LLMError:
+                    if attempt == 0:
+                        print("  (Groq 429 hit — waiting 20s and retrying...)", flush=True)
+                        time.sleep(20)
+                    else:
+                        reply = None
+            if reply is None:
+                verdict, reason = "Error: rate limit", ""
+            else:
+                verdict = str(reply.get("verdict", "")).upper() if isinstance(reply, dict) else ""
+                if verdict not in ("REAL", "SUSPECT"):
+                    verdict = "Error: unreadable reply"
+                reason = reply.get("reason", "") if isinstance(reply, dict) else ""
+            recs.append({**row, "baseline_verdict": verdict, "reason": reason,
+                         "flagged": verdict == "SUSPECT"})
+            time.sleep(6.5)
         records[group] = recs
     return records
 
@@ -100,7 +117,18 @@ def row_from_record(rec):
 def part_c():
     rows = []
     for topic in TOPICS:
-        reply = llm.ask_json(UNGROUNDED_PROMPT.format(topic=topic))
+        print(f"[Part C] Topic: {topic[:50]}...", flush=True)
+        reply = None
+        for attempt in range(2):
+            try:
+                reply = llm.ask_json(UNGROUNDED_PROMPT.format(topic=topic))
+                break
+            except llm.LLMError:
+                if attempt == 0:
+                    print("  (Groq 429 hit — waiting 20s and retrying...)", flush=True)
+                    time.sleep(20)
+                else:
+                    reply = []
         cites = []
         for item in reply if isinstance(reply, list) else []:
             if isinstance(item, dict) and str(item.get("title") or "").strip():
@@ -115,7 +143,7 @@ def part_c():
         rows.append({"topic": topic, "before_cited": len(before), "before_flagged": sum(before),
                      "after_cited": len(after), "after_flagged": sum(after),
                      "before_citations": cites[:3], "after_citations": after_rows})
-        time.sleep(0.5)
+        time.sleep(6.5)
     return rows
 
 

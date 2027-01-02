@@ -42,23 +42,29 @@ def _key():
 
 
 def _request(method, url, **kw):
-    """HTTP call with retries when the free tier says 'slow down' or the server is busy."""
+    """HTTP call with short timeout and fast-failing retries on 429/5xx."""
     last = "unknown problem"
-    for attempt in range(4):
+    for attempt in range(2):
         try:
-            r = requests.request(method, url, timeout=60, **kw)
+            r = requests.request(method, url, timeout=20, **kw)
         except requests.RequestException as e:
             last = f"network problem ({type(e).__name__})"
-            time.sleep(2 * (attempt + 1))
-            continue
+            if attempt == 0:
+                print(f"  [llm] {last} — retrying in 2s...", flush=True)
+                time.sleep(2)
+                continue
+            break
         if r.status_code == 429 or r.status_code >= 500:
             last = f"provider busy (HTTP {r.status_code})"
-            try:
-                wait = min(float(r.headers.get("retry-after", "")), 60)
-            except ValueError:
-                wait = 5 * (attempt + 1)
-            time.sleep(wait)
-            continue
+            if attempt == 0:
+                try:
+                    wait = min(float(r.headers.get("retry-after", "")), 10)
+                except ValueError:
+                    wait = 5
+                print(f"  [llm] {last} — waiting {wait:.0f}s and retrying...", flush=True)
+                time.sleep(wait)
+                continue
+            break
         if r.status_code in (401, 403):
             raise LLMError("The API key was rejected. Check that it is copied correctly, with no spaces.")
         if r.status_code >= 400:
@@ -66,7 +72,6 @@ def _request(method, url, **kw):
         return r.json()
     raise LLMError(f"The LLM provider is not responding ({last}). "
                    "Wait a minute and try again; free tiers have rate limits.")
-
 
 def model_name():
     """Choose a model once per run."""

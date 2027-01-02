@@ -1,15 +1,18 @@
 """verifier.py - the core of the project: checks AI-written citations and helps fix what it finds.
 
-The rule that keeps it honest: the DATABASES (Crossref and OpenAlex) decide whether a paper exists
-and supply any corrected DOI. The LLM only reads and explains. It never decides that a paper
-exists and it never writes a DOI.
+The rule that keeps it honest: the DATABASES (Crossref, OpenAlex, PubMed and DOAJ) decide whether
+a paper exists and supply any corrected DOI. The LLM only reads and explains. It never decides
+that a paper exists and it never writes a DOI.
 """
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import difflib
 import html
 import os
 import re
 import time
 import unicodedata
+from urllib.parse import quote
+import xml.etree.ElementTree as ET
 
 import requests
 
@@ -21,6 +24,8 @@ SEARCH_MIN = 0.80    # a title-search hit weaker than this counts as "nothing fo
 OVERLAP_MIN = 0.25   # share of key words two titles must share to be "about the same paper"
 MAX_ANSWER_CHARS = 6000
 MAX_CITATIONS = 8    # keeps a demo inside free-tier limits
+DB_TIMEOUT = 7       # tight timeout (6-8s) so slow/busy APIs fail fast
+USE_TIER2 = True    # True = fallback to PubMed + DOAJ when Crossref & OpenAlex both miss
 LABELS = ("supports", "partly", "does_not_address", "cannot_tell")
 LANGUAGES = {"English": "English", "हिन्दी (Hindi)": "Hindi", "मराठी (Marathi)": "Marathi"}
 
@@ -87,17 +92,27 @@ def get_json(url, params=None):
 
 
 def _fetch_json(url, params=None):
-    """Return JSON, or None if the database says 'not found' (404). Other errors are raised."""
-    for attempt in range(3):
-        r = requests.get(url, params=params, timeout=25)
-        if r.status_code == 404:
+    """Return JSON, or None if the database says 'not found' (404) or rate-limits (429)."""
+    for attempt in range(2):
+        r = requests.get(url, params=params, timeout=DB_TIMEOUT)
+        if r.status_code in (404, 429):
             return None
-        if r.status_code == 429 or r.status_code >= 500:  # server busy: wait and try again
-            time.sleep(2 * (attempt + 1))
-            continue
+        if r.status_code >= 500:  # server busy: brief wait, fail fast
+            if attempt == 0:
+                time.sleep(1.5)
+                continue
+            return None
         r.raise_for_status()
         return r.json()
-    r.raise_for_status()
+    return None
+
+
+def rebuild_abstract(inverted_index):
+    """OpenAlex stores abstracts as {word: [positions]}; put the words back in order."""
+    if not inverted_index:
+        return ""
+    pairs = [(pos, word) for word, positions in inverted_index.items() for pos in positions]
+    return " ".join(word for _, word in sorted(pairs))
 
 
 def from_crossref(item):
@@ -110,6 +125,7 @@ def from_crossref(item):
         "year": str(parts[0][0] or ""),
         "journal": clean((item.get("container-title") or [""])[0]),
         "doi": item.get("DOI") or "",
+        "abstract": clean(item.get("abstract") or ""),
         "source": "Crossref",
     }
 
@@ -124,7 +140,48 @@ def from_openalex(w):
         "year": str(w.get("publication_year") or ""),
         "journal": src.get("display_name") or "",
         "doi": (w.get("doi") or "").replace("https://doi.org/", ""),
+        "abstract": rebuild_abstract(w.get("abstract_inverted_index")),
         "source": "OpenAlex",
+    }
+
+
+def from_pubmed(summary):
+    authors = summary.get("authors") or []
+    first_author = summary.get("sortfirstauthor") or (authors[0].get("name", "") if authors else "")
+    doi = ""
+    for aid in summary.get("articleids") or []:
+        if aid.get("idtype") == "doi" and aid.get("value"):
+            doi = aid["value"].strip()
+            break
+    pubdate = str(summary.get("pubdate") or "")
+    m = re.search(r"(?:19|20)\d{2}", pubdate)
+    return {
+        "title": clean(summary.get("title") or "").rstrip("."),
+        "author": first_author,
+        "year": m.group(0) if m else "",
+        "journal": clean(summary.get("fulljournalname") or summary.get("source") or ""),
+        "doi": doi,
+        "pmid": str(summary.get("uid") or ""),
+        "source": "PubMed",
+    }
+
+
+def from_doaj(item):
+    bib = item.get("bibjson") or {}
+    authors = bib.get("author") or []
+    doi = ""
+    for ident in bib.get("identifier") or []:
+        if ident.get("type") == "doi" and ident.get("id"):
+            doi = ident["id"].strip()
+            break
+    return {
+        "title": clean(bib.get("title") or ""),
+        "author": authors[0].get("name", "") if authors else "",
+        "year": str(bib.get("year") or ""),
+        "journal": clean((bib.get("journal") or {}).get("title") or ""),
+        "doi": doi,
+        "abstract": clean(bib.get("abstract") or ""),
+        "source": "DOAJ",
     }
 
 
@@ -137,7 +194,7 @@ def best_hit(title, recs):
     return best if best_s >= SEARCH_MIN else None
 
 
-# ---------- the four lookups ----------
+# ---------- the database lookups ----------
 def crossref_doi(doi):
     d = get_json(f"https://api.crossref.org/works/{doi}", {"mailto": EMAIL})
     return from_crossref(d["message"]) if d else None
@@ -146,6 +203,39 @@ def crossref_doi(doi):
 def openalex_doi(doi):
     w = get_json(f"https://api.openalex.org/works/https://doi.org/{doi}", {"mailto": EMAIL})
     return from_openalex(w) if w else None
+
+
+def _pubmed_summaries(pmids):
+    if not pmids:
+        return []
+    d = get_json(
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+        {"db": "pubmed", "id": ",".join(pmids), "retmode": "json", "email": EMAIL},
+    )
+    res = (d or {}).get("result") or {}
+    return [from_pubmed(res[pid]) for pid in pmids if isinstance(res.get(pid), dict)]
+
+
+def pubmed_doi(doi):
+    d = get_json(
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+        {"db": "pubmed", "term": f'"{doi}"[DOI]', "retmode": "json", "retmax": 3, "email": EMAIL},
+    )
+    ids = ((d or {}).get("esearchresult") or {}).get("idlist") or []
+    for rec in _pubmed_summaries(ids):
+        if rec["doi"].lower() == doi.lower():
+            return rec
+    return None
+
+
+def doaj_doi(doi):
+    q = quote(f'doi:"{doi}"', safe="")
+    d = get_json(f"https://doaj.org/api/search/articles/{q}", {"pageSize": 5})
+    for item in (d or {}).get("results") or []:
+        rec = from_doaj(item)
+        if rec["doi"].lower() == doi.lower():
+            return rec
+    return None
 
 
 def crossref_title(title):
@@ -160,18 +250,145 @@ def openalex_title(title):
     return best_hit(title, [from_openalex(w) for w in d["results"]]) if d else None
 
 
+def pubmed_title(title):
+    d = get_json(
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+        {"db": "pubmed", "term": title, "retmode": "json", "retmax": 5, "email": EMAIL},
+    )
+    ids = ((d or {}).get("esearchresult") or {}).get("idlist") or []
+    return best_hit(title, _pubmed_summaries(ids)) if ids else None
+
+
+def doaj_title(title):
+    q = quote(f'bibjson.title:"{title}"', safe="")
+    d = get_json(f"https://doaj.org/api/search/articles/{q}", {"pageSize": 5})
+    recs = [from_doaj(i) for i in (d or {}).get("results") or []]
+    return best_hit(title, recs) if recs else None
+
+
+def _parallel_tier2(funcs, arg):
+    """Tier 2 parallel fallback: run PubMed + DOAJ simultaneously with max_workers=2."""
+    hits = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(fn, arg) for fn in funcs]
+        for fut in as_completed(futures):
+            try:
+                res = fut.result()
+                if res:
+                    hits.append(res)
+            except requests.RequestException:
+                pass
+    return hits
+
+
 def title_search(title):
-    """Search both databases by title and keep the better match."""
-    hits = [h for h in (crossref_title(title), openalex_title(title)) if h]
+    """Tier 1 (sequential): Crossref first -> OpenAlex if Crossref misses or mismatches.
+    Tier 2 (parallel): PubMed + DOAJ only if both Crossref and OpenAlex miss (and USE_TIER2 is True).
+    """
+    cr_hit = None
+    try:
+        cr_hit = crossref_title(title)
+    except requests.RequestException:
+        pass
+    if cr_hit and match(title, cr_hit) >= TITLE_OK:
+        return cr_hit
+
+    oa_hit = None
+    try:
+        oa_hit = openalex_title(title)
+    except requests.RequestException:
+        pass
+
+    if cr_hit and oa_hit:
+        # If Crossref matched better/equally without an abstract, reuse OpenAlex's abstract directly
+        if match(title, cr_hit) >= match(title, oa_hit):
+            if not cr_hit.get("abstract") and oa_hit.get("abstract"):
+                cr_hit["abstract"] = oa_hit["abstract"]
+            return cr_hit
+        return oa_hit
+    if cr_hit:
+        return cr_hit
+    if oa_hit:
+        return oa_hit
+
+    if not USE_TIER2:
+        return None
+    # Tier 2: only if BOTH Crossref and OpenAlex missed
+    hits = _parallel_tier2((pubmed_title, doaj_title), title)
     return max(hits, key=lambda h: match(title, h)) if hits else None
 
 
 def doi_lookup(doi):
+    """Tier 1 (sequential): Crossref first -> OpenAlex if Crossref misses.
+    Tier 2 (parallel): PubMed + DOAJ only if both Crossref and OpenAlex miss (and USE_TIER2 is True).
+    """
     for fetch in (crossref_doi, openalex_doi):
-        rec = fetch(doi)
-        if rec:
-            return rec
-    return None
+        try:
+            rec = fetch(doi)
+            if rec:
+                return rec
+        except requests.RequestException:
+            pass
+
+    if not USE_TIER2:
+        return None
+    hits = _parallel_tier2((pubmed_doi, doaj_doi), doi)
+    return hits[0] if hits else None
+
+
+def openalex_abstract(doi):
+    if not doi:
+        return ""
+    w = get_json(f"https://api.openalex.org/works/https://doi.org/{doi}", {"mailto": EMAIL})
+    return rebuild_abstract((w or {}).get("abstract_inverted_index"))
+
+
+def pubmed_abstract(doi):
+    """Fetch an abstract from PubMed by DOI via esearch + efetch XML."""
+    if not doi:
+        return ""
+    d = get_json(
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+        {"db": "pubmed", "term": f'"{doi}"[DOI]', "retmode": "json", "retmax": 1, "email": EMAIL},
+    )
+    ids = ((d or {}).get("esearchresult") or {}).get("idlist") or []
+    if not ids:
+        return ""
+    r = requests.get(
+        "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+        params={"db": "pubmed", "id": ids[0], "retmode": "xml", "email": EMAIL},
+        timeout=DB_TIMEOUT,
+    )
+    if r.status_code != 200:
+        return ""
+    try:
+        root = ET.fromstring(r.text)
+        parts = ["".join(el.itertext()).strip() for el in root.findall(".//AbstractText")]
+        return " ".join(p for p in parts if p)
+    except ET.ParseError:
+        return ""
+
+
+def enrich_abstract(rec):
+    """Minimum-call enrichment:
+    - Reuse rec['abstract'] immediately if already fetched (0 extra calls).
+    - Otherwise do ONE OpenAlex lookup (no PubMed esearch/efetch calls).
+    """
+    if not rec:
+        return ""
+    if rec.get("abstract"):
+        return rec["abstract"]
+    doi = rec.get("doi") or ""
+    if not doi:
+        return ""
+    try:
+        ab = openalex_abstract(doi)
+        if ab:
+            rec["abstract"] = ab
+            return ab
+    except requests.RequestException:
+        pass
+    return ""
 
 
 # ---------- field comparisons ----------
@@ -218,7 +435,7 @@ def judge(row):
                     "problems": ["the DOI belongs to an unrelated paper: " + doi_rec["title"][:80]]}
         else:
             return {"verdict": "Likely fabricated", "rec": None, "doi_rec": None, "fix": None,
-                    "problems": ["nothing found in Crossref or OpenAlex"]}
+                    "problems": ["nothing found in Crossref, OpenAlex, PubMed, or DOAJ"]}
 
     if match(row["title"], rec) < TITLE_OK:
         problems.append("title differs from the official record")
@@ -333,21 +550,6 @@ def extract_citations(answer):
     return out[:MAX_CITATIONS]
 
 
-def rebuild_abstract(inverted_index):
-    """OpenAlex stores abstracts as {word: [positions]}; put the words back in order."""
-    if not inverted_index:
-        return ""
-    pairs = [(pos, word) for word, positions in inverted_index.items() for pos in positions]
-    return " ".join(word for _, word in sorted(pairs))
-
-
-def openalex_abstract(doi):
-    if not doi:
-        return ""
-    w = get_json(f"https://api.openalex.org/works/https://doi.org/{doi}", {"mailto": EMAIL})
-    return rebuild_abstract((w or {}).get("abstract_inverted_index"))
-
-
 def findings_text(res):
     parts = [f"verdict from database checks: {res['verdict']}"]
     if res["problems"]:
@@ -371,9 +573,9 @@ def verify_citation(question, cite, language="English"):
                 "explanation": "The scholarly databases did not respond. Please try again in a minute.",
                 "note": ""}
     abstract = ""
-    if res["rec"] and res["rec"].get("doi") and res["verdict"] != "Likely fabricated":
+    if res["rec"] and res["verdict"] != "Likely fabricated":
         try:
-            abstract = openalex_abstract(res["rec"]["doi"])
+            abstract = enrich_abstract(res["rec"])
         except requests.RequestException:
             abstract = ""
     cited = f"{cite['title']} | {cite['author']} | {cite['year']} | {cite['journal']} | DOI {cite['doi'] or 'not given'}"
@@ -412,7 +614,7 @@ def openalex_search(question, n=5):
     out = []
     for w in (d or {}).get("results", []):
         rec = from_openalex(w)
-        abstract = rebuild_abstract(w.get("abstract_inverted_index"))
+        abstract = rec.get("abstract", "")
         if rec["title"] and rec["doi"] and len(abstract) > 200:
             out.append((rec, abstract))
         if len(out) >= n:
@@ -487,6 +689,6 @@ def method_note():
         model = llm.model_name()
     except Exception:
         model = "an LLM"
-    return (f"How this was checked: existence, metadata and corrected DOIs come from code that queries Crossref and "
-            f"OpenAlex. Relevance and explanations are written by {model} from the official abstract. "
+    return (f"How this was checked: existence, metadata and corrected DOIs come from code that queries Crossref, "
+            f"OpenAlex, PubMed and DOAJ. Relevance and explanations are written by {model} from the official abstract. "
             f"Nothing you type is stored.")

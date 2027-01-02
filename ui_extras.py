@@ -16,7 +16,8 @@ import os
 import gradio as gr
 import requests
 
-import app as cs_app
+import sys
+cs_app = sys.modules["__main__"]
 import llm
 import verifier
 
