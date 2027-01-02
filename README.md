@@ -9,6 +9,12 @@
 Paste a chatbot's answer. CiteSure AI finds every citation, checks it against **Crossref, OpenAlex, PubMed and DOAJ**, explains what is wrong in plain language, offers the correct DOI when it can, and exports a PDF report. It can also rewrite the answer using only papers the databases returned.
 
 > **The rule that keeps it honest:** databases decide whether a paper exists and supply every DOI. The LLM never decides existence and never writes a DOI. When it is unsure, or there is no abstract, the tool says so.
+## Demonstration 
+
+
+https://github.com/user-attachments/assets/b5756f05-bd66-45c8-9162-46e043e0a6aa
+
+
 
 ## Results at a glance
 
